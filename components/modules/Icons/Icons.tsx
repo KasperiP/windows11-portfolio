@@ -14,7 +14,11 @@ import { LuArrowRight } from 'react-icons/lu';
 import Selecto from 'react-selecto';
 import { useViewport } from '../../../hooks/useViewport';
 import { useOpenRoute } from '../../../hooks/useWindowManager';
-import { RECYCLE_BIN_PATH, recycleBinIcon } from '../../../lib/desktop';
+import {
+	isExternal,
+	RECYCLE_BIN_PATH,
+	recycleBinIcon,
+} from '../../../lib/desktop';
 import {
 	CELL_HEIGHT,
 	CELL_WIDTH,
@@ -42,6 +46,7 @@ type DesktopIcon = {
 	href: string;
 	icon: string;
 	quality?: number;
+	side?: 'right';
 };
 
 type Drag = {
@@ -80,7 +85,7 @@ function Icons() {
 	}, []);
 
 	// Default order (before any icon is moved): the shortcuts, then the
-	// Recycle Bin last.
+	// Recycle Bin last. Project sites sit apart, at the top right.
 	const icons: DesktopIcon[] = useMemo(
 		() => [
 			...items,
@@ -96,6 +101,7 @@ function Icons() {
 	const grid = gridFor(viewport.width, viewport.height - TASKBAR_HEIGHT);
 	const layout = layoutIcons(
 		icons.map((icon) => icon.id),
+		icons.filter((icon) => icon.side === 'right').map((icon) => icon.id),
 		positions,
 		grid,
 	);
@@ -153,7 +159,7 @@ function Icons() {
 		select(ids);
 
 		const desktop = desktopRef.current!.getBoundingClientRect();
-		const bin = cellOrigin(layout[RECYCLE_BIN_ID]);
+		const bin = cellOrigin(layout[RECYCLE_BIN_ID], grid);
 		const isOverBin = (x: number, y: number) =>
 			x - desktop.left >= bin.x &&
 			x - desktop.left < bin.x + CELL_WIDTH &&
@@ -195,7 +201,7 @@ function Icons() {
 				select([]);
 				return;
 			}
-			const from = cellOrigin(layout[id]);
+			const from = cellOrigin(layout[id], grid);
 			const target = nearestCell(
 				from.x + current.dx,
 				from.y + current.dy,
@@ -216,14 +222,28 @@ function Icons() {
 
 	const iconContent = (icon: DesktopIcon) => (
 		<>
-			<Image
-				src={icon.icon}
-				alt=""
-				width={40}
-				height={40}
-				quality={icon.quality}
-				draggable={false}
-			/>
+			<span className={styles.icon}>
+				<Image
+					src={icon.icon}
+					alt=""
+					width={40}
+					height={40}
+					quality={icon.quality}
+					draggable={false}
+				/>
+				{/* The arrow Windows puts on shortcuts. */}
+				{isExternal(icon.href) && (
+					<Image
+						src="/icons/shortcut/overlay.svg"
+						unoptimized
+						alt=""
+						width={14}
+						height={14}
+						className={styles.shortcutArrow}
+						draggable={false}
+					/>
+				)}
+			</span>
 			<p>{icon.name}</p>
 		</>
 	);
@@ -265,7 +285,7 @@ function Icons() {
 					style={{ visibility: hydrated ? undefined : 'hidden' }}
 				>
 					{icons.map((icon) => {
-						const { x, y } = cellOrigin(layout[icon.id]);
+						const { x, y } = cellOrigin(layout[icon.id], grid);
 						const classes = [
 							styles.item,
 							'selectoItem',
@@ -281,6 +301,10 @@ function Icons() {
 								className={classes.filter(Boolean).join(' ')}
 								style={{ left: x, top: y }}
 								data-desktop-id={icon.id}
+								{...(isExternal(icon.href) && {
+									target: '_blank',
+									rel: 'noopener noreferrer',
+								})}
 								draggable={false}
 								onMouseDown={(e) =>
 									handleIconMouseDown(e, icon.id)
@@ -302,7 +326,7 @@ function Icons() {
 					{drag.ids.map((id) => {
 						const icon = icons.find((i) => i.id === id);
 						if (!icon) return null;
-						const { x, y } = cellOrigin(layout[id]);
+						const { x, y } = cellOrigin(layout[id], grid);
 						return (
 							<div
 								key={id}

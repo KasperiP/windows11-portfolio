@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import FileExplorer from '../../../../components/windows/FileExplorer/FileExplorer';
-import { formatFileDate } from '../../../../lib/desktop';
+import { formatFileDate, isExternal } from '../../../../lib/desktop';
 import { useVisibleDesktopItems } from '../../../../store/desktop';
 import styles from '../../../../styles/utils/List.module.css';
 
@@ -19,6 +19,10 @@ function DesktopFolder() {
 					href={item.href}
 					className={styles.listItem}
 					draggable={false}
+					{...(isExternal(item.href) && {
+						target: '_blank',
+						rel: 'noopener noreferrer',
+					})}
 				>
 					<div className={styles.listItemName}>
 						<Image src={item.icon} alt="" width={16} height={16} />

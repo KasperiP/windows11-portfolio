@@ -12,6 +12,8 @@ export type DesktopItem = {
 	modified: string;
 	/** next/image quality override, for icons that look rough compressed. */
 	quality?: number;
+	/** Screen edge the icon starts at; left when omitted. */
+	side?: 'right';
 };
 
 /** Desktop shortcuts, in their on-screen order. */
@@ -81,7 +83,51 @@ export const DESKTOP_ITEMS: DesktopItem[] = [
 		modified: '2026-07-30T14:03:00',
 		quality: 100,
 	},
+	{
+		id: 'viivalla',
+		name: 'Viivalla',
+		href: 'https://viivalla.fi',
+		icon: '/icons/viivalla/viivalla.png',
+		type: 'Internet Shortcut',
+		size: '1 KB',
+		modified: '2026-12-20T18:00:00',
+		side: 'right',
+	},
+	{
+		id: 'lukittu',
+		name: 'Lukittu',
+		href: 'https://lukittu.com',
+		icon: '/icons/lukittu/lukittu.png',
+		type: 'Internet Shortcut',
+		size: '1 KB',
+		modified: '2026-12-20T18:01:00',
+		side: 'right',
+	},
+	{
+		id: 'avainasiakirjat',
+		// The soft hyphen keeps the long name from breaking mid-syllable.
+		name: 'Avainasia\u00ADkirjat',
+		href: 'https://avainasiakirjat.fi',
+		icon: '/icons/avainasiakirjat/avainasiakirjat.png',
+		type: 'Internet Shortcut',
+		size: '1 KB',
+		modified: '2026-12-20T18:02:00',
+		side: 'right',
+	},
+	{
+		id: 'tampere',
+		name: 'Tampere 3D',
+		href: 'https://tampere.kassq.dev',
+		icon: '/icons/tampere/tampere.png',
+		type: 'Internet Shortcut',
+		size: '1 KB',
+		modified: '2026-12-20T18:03:00',
+		side: 'right',
+	},
 ];
+
+/** Links to other sites open in a new tab instead of a window. */
+export const isExternal = (href: string) => /^https?:\/\//.test(href);
 
 export const DESKTOP_PATH = 'C:\\Users\\kassq\\Desktop';
 

@@ -2,6 +2,7 @@
 
 import { usePathname, useRouter } from 'next/navigation';
 import { type MouseEvent, useCallback, useEffect, useMemo } from 'react';
+import { isExternal } from '../lib/desktop';
 import { WINDOWS, windowForPath, type WindowId } from '../lib/windows';
 import { useWindowStore } from '../store/windows';
 
@@ -41,11 +42,18 @@ export function reopenIfCurrentRoute(e: MouseEvent) {
 	if (pathname === window.location.pathname) reopenRoute(pathname);
 }
 
-/** Navigates like a link click, for things opened by double-click. */
+/**
+ * Navigates like a link click, for things opened by double-click. Other sites
+ * open in a new tab.
+ */
 export function useOpenRoute() {
 	const router = useRouter();
 	return useCallback(
 		(href: string) => {
+			if (isExternal(href)) {
+				window.open(href, '_blank', 'noopener,noreferrer');
+				return;
+			}
 			const { pathname } = new URL(href, window.location.href);
 			if (pathname === window.location.pathname) reopenRoute(pathname);
 			else router.push(href);
