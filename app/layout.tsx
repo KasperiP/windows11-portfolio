@@ -2,7 +2,13 @@ import { GoogleAnalytics } from '@next/third-parties/google';
 import type { Metadata, Viewport } from 'next';
 import { Open_Sans } from 'next/font/google';
 import Layout from '../components/layouts/Layout/Layout';
-import { SITE_URL, siteOpenGraph } from '../lib/metadata';
+import {
+	AUTHOR,
+	SITE_TITLE,
+	SITE_URL,
+	siteOpenGraph,
+	structuredData,
+} from '../lib/metadata';
 import '../styles/globals.css';
 
 const GA_ID = process.env.NEXT_PUBLIC_GOOGLE_ANALYTICS;
@@ -16,17 +22,10 @@ const openSans = Open_Sans({
 
 export const metadata: Metadata = {
 	metadataBase: new URL(SITE_URL),
-	title: 'kassq',
-	authors: [{ name: 'kassq' }],
-	creator: 'kassq',
-	publisher: 'kassq',
-	keywords: ['kassq', 'kasperi', 'coding', 'development'],
-	robots: { index: true, follow: true },
-	other: {
-		language: 'english',
-		designer: 'kassq',
-		subject: 'Personal',
-	},
+	title: SITE_TITLE,
+	authors: [{ name: AUTHOR, url: SITE_URL }],
+	creator: AUTHOR,
+	publisher: AUTHOR,
 	openGraph: { ...siteOpenGraph, url: '/' },
 };
 
@@ -50,6 +49,15 @@ export default function RootLayout({
 	return (
 		<html lang="en" className={openSans.variable}>
 			<body>
+				<script
+					type="application/ld+json"
+					dangerouslySetInnerHTML={{
+						__html: JSON.stringify(structuredData).replace(
+							/</g,
+							'\\u003c',
+						),
+					}}
+				/>
 				<Layout
 					explorer={explorer}
 					notepad={notepad}

@@ -1,16 +1,16 @@
 import type { Metadata } from 'next';
-import { siteOpenGraph } from '../lib/metadata';
+import { SITE_TITLE, siteOpenGraph } from '../lib/metadata';
 
 const description =
-	"Kassq's personal website. A place to share my projects and learn about me. I do some coding sometimes.";
+	"Kasperi Pohtinen's (kassq) portfolio, built as a Windows 11 desktop. See my projects, like Viivalla, Lukittu, Avainasiakirjat and Tampere 3D. I do some coding sometimes.";
 
 export const metadata: Metadata = {
-	title: 'kassq',
+	title: SITE_TITLE,
 	description,
 	alternates: { canonical: '/' },
 	openGraph: {
 		...siteOpenGraph,
-		title: 'Kassq',
+		title: SITE_TITLE,
 		description,
 		url: '/',
 	},

@@ -3,7 +3,8 @@ import { pageMetadata } from '../../../../lib/metadata';
 
 export const metadata = pageMetadata({
 	title: 'About me',
-	description: 'Who am I? I guess you will find out after reading this.',
+	description:
+		'Who am I? Kasperi Pohtinen (kassq), a Computer Science student from Tampere, Finland, into web development and all kinds of tech.',
 	path: '/notepad/about',
 });
 
